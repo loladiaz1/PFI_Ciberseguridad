@@ -19,6 +19,7 @@ const { runAutomation } = require("./automation");
 const mailProvider = require("./mailProvider");
 const { parseReport, describeMessage } = require("./emailParse");
 const { searchSimilar, findOpenCampaign } = require("./campaign");
+const { notifyNewIncident } = require("./push");
 
 const REPORT_RULE_ID = "user-report";
 const GATEWAY_RULE_ID = "mail-rule";
@@ -164,6 +165,8 @@ async function ingestReport(report) {
     null,
     incident.id
   );
+  // Aviso al celular. No se espera y nunca lanza (src/push.js).
+  notifyNewIncident(incident);
 
   // Igual que CU-01: enriquecer y despues decidir la automatizacion, sin
   // frenar la ingesta (en los tests, en linea). Despues, la busqueda de

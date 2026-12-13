@@ -71,6 +71,9 @@ model User {
   status       String   @default("pending")
   // bcrypt; null solo en filas anteriores a los usuarios reales.
   passwordHash String?
+  // Token de Expo Push del celular (src/push.js). Uno por usuario alcanza
+  // para el prototipo; null = sin push. Nunca sale por la API (publicUser).
+  pushToken    String?
   createdAt    DateTime @default(now())
 
   @@map("users")

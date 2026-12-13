@@ -26,9 +26,10 @@ function hashPassword(password) {
   return bcrypt.hash(password, BCRYPT_ROUNDS);
 }
 
-// Datos del usuario que pueden salir por la API (nunca el hash).
+// Datos del usuario que pueden salir por la API (nunca el hash ni el token
+// de push: un admin no debe ver los tokens de los demas).
 function publicUser(user) {
-  const { passwordHash, ...rest } = user;
+  const { passwordHash, pushToken, ...rest } = user;
   return rest;
 }
 

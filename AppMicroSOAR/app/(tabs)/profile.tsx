@@ -18,6 +18,7 @@ import { Header } from "@/components/Header";
 import { getStoredUser } from "@/services/auth";
 import { deleteAccount, updateUser } from "@/services/api";
 import { clearToken } from "@/services/tokenStore";
+import { unregisterPush } from "@/services/push";
 import Colors from "@/styles/colors";
 import type { UserProfile } from "@/types";
 import { S } from "@/constants/strings";
@@ -77,6 +78,9 @@ export default function ProfileScreen() {
         text: S.profile.logout,
         style: "destructive",
         onPress: async () => {
+          // Antes de borrar el JWT: sin sesion el DELETE da 401. Al eliminar
+          // la cuenta no hace falta: el token se borra con el usuario.
+          await unregisterPush();
           await clearToken();
           router.replace("/");
         },

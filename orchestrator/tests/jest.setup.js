@@ -7,6 +7,9 @@
 // keys reales volvian y cada "npm test" local gastaba cuota de VT/AbuseIPDB.
 process.env.VT_API_KEY = "";
 process.env.ABUSEIPDB_API_KEY = "";
+// Mismo motivo: un .env local con PUSH_ENABLED=1 mandaria pushes reales a
+// Expo en cada test run. tests/push.test.js la activa explicitamente.
+process.env.PUSH_ENABLED = "";
 
 // wazuh.js esta mockeado en los tests que lo usan, pero app.js le pasa
 // process.env.WAZUH_HOST -- en CI no hay .env y llegaba undefined. Valor

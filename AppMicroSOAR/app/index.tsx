@@ -4,6 +4,7 @@ import { useState } from "react";
 import { isAxiosError } from "axios";
 import Colors from "../styles/colors";
 import { signIn } from "../services/auth";
+import { registerForPush } from "../services/push";
 import { S } from "@/constants/strings";
 
 export default function LoginScreen() {
@@ -23,6 +24,8 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await signIn(username.trim(), password);
+      // Sin await: la push no demora la entrada y nunca lanza.
+      registerForPush();
       router.replace("/dashboard");
     } catch (err) {
       if (isAxiosError(err) && err.response?.status === 429) {

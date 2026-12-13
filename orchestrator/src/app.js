@@ -35,6 +35,7 @@ const {
   runAutomation,
 } = require("./automation");
 const { recommendationFor, loadHistory, backtest, suggest, parseThresholds, policyFromSuggestion } = require("./recommender");
+const { notifyNewIncident } = require("./push");
 
 const app = express();
 app.use(express.json());
@@ -180,6 +181,8 @@ app.post("/api/v1/webhook/wazuh", async (req, res) => {
     null,
     incident.id
   );
+  // Aviso al celular. No se espera y nunca lanza (src/push.js).
+  notifyNewIncident(incident);
 
   // Solo tiene sentido enriquecer si hay una IP atacante -- una alerta de
   // FIM/VirusTotal (CU-02) no tiene srcIp, no hay nada que consultar.
@@ -226,6 +229,26 @@ app.put("/api/v1/me", requireAuth, async (req, res) => {
 
   const user = await prisma.user.update({ where: { username: req.user.sub }, data: { name, email } });
   res.json(publicUser(user));
+});
+
+// Token de Expo Push del celular (src/push.js). Lo registra la app al iniciar
+// sesion y lo borra al cerrarla.
+const PUSH_TOKEN = /^Expo(nent)?PushToken\[[^\]]+\]$/;
+
+app.put("/api/v1/me/push-token", requireAuth, async (req, res) => {
+  const { token } = req.body || {};
+  if (typeof token !== "string" || !PUSH_TOKEN.test(token)) {
+    return res.status(422).json({ detail: "token debe ser un token de Expo Push" });
+  }
+  // Mismo celular, otro usuario: el aviso va solo a quien inicio sesion ultimo.
+  await prisma.user.updateMany({ where: { pushToken: token, username: { not: req.user.sub } }, data: { pushToken: null } });
+  await prisma.user.update({ where: { username: req.user.sub }, data: { pushToken: token } });
+  res.status(204).end();
+});
+
+app.delete("/api/v1/me/push-token", requireAuth, async (req, res) => {
+  await prisma.user.update({ where: { username: req.user.sub }, data: { pushToken: null } });
+  res.status(204).end();
 });
 
 const LAST_ADMIN = { detail: "No se puede quitar al último administrador activo" };
